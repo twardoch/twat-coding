@@ -9,6 +9,7 @@ Pystubnik creates a "shadow" directory structure that mirrors your Python packag
 ### 1.1. What are Smart Stubs?
 
 Smart stubs are an intermediate representation that includes:
+
 - All function and class signatures with type hints
 - All imports (organized and optimized)
 - Docstrings (with configurable length limits)
@@ -23,6 +24,7 @@ The verbosity level is automatically adjusted based on the code's importance and
 ### 2.1. Backends
 
 #### 2.1.1. AST Backend
+
 - Uses Python's built-in AST module for precise control
 - Preserves code structure while reducing verbosity
 - Configurable truncation of large literals and sequences
@@ -30,6 +32,7 @@ The verbosity level is automatically adjusted based on the code's importance and
 - Supports Python 3.12+ features (type parameters, etc.)
 
 #### 2.1.2. MyPy Backend
+
 - Leverages mypy's stubgen for type information
 - Better type inference capabilities
 - Handles special cases (dataclasses, properties)
@@ -38,18 +41,21 @@ The verbosity level is automatically adjusted based on the code's importance and
 ### 2.2. Processors
 
 #### 2.2.1. Import Processor
+
 - Analyzes and organizes imports
 - Groups by type (stdlib, third-party, local)
 - Handles relative imports
 - Detects and removes duplicates
 
 #### 2.2.2. Docstring Processor
+
 - Configurable docstring preservation
 - Format detection and conversion
 - Type information extraction
 - Length-based truncation
 
 #### 2.2.3. Importance Processor
+
 - Scores code elements by importance
 - Pattern-based importance detection
 - Inheritance-aware scoring
@@ -120,6 +126,7 @@ generator.generate()  # Process all configured files
 Smart stub generation can be customized with various settings:
 
 ### 4.1. Path Configuration
+
 - `output_dir`: Directory for generated stubs
 - `doc_dir`: Directory containing documentation
 - `search_paths`: Module search paths
@@ -128,6 +135,7 @@ Smart stub generation can be customized with various settings:
 - `files`: Specific files to process
 
 ### 4.2. Processing Configuration
+
 - `include_docstrings`: Whether to include docstrings
 - `include_private`: Whether to include private symbols
 - `include_type_comments`: Whether to include type comments
@@ -136,6 +144,7 @@ Smart stub generation can be customized with various settings:
 - `importance_patterns`: Regex patterns for importance scoring
 
 ### 4.3. Truncation Configuration
+
 - `max_sequence_length`: Maximum items in sequences
 - `max_string_length`: Maximum length for strings
 - `max_docstring_length`: Maximum length for docstrings
@@ -155,21 +164,25 @@ pip install twat-coding
 ## 6. Use Cases
 
 1. **LLM Code Understanding**
+
    - Prepare large codebases for LLM analysis
    - Reduce token usage while maintaining critical information
    - Improve LLM's understanding of code structure
 
-2. **Code Documentation**
+1. **Code Documentation**
+
    - Generate readable, concise code documentation
    - Maintain type information and signatures
    - Preserve important implementation details
 
-3. **Code Analysis**
+1. **Code Analysis**
+
    - Quick understanding of large codebases
    - Dependency analysis
    - API surface exploration
 
-4. **Type Stub Generation**
+1. **Type Stub Generation**
+
    - Generate enhanced type stubs
    - Better support for documentation tools
    - IDE integration

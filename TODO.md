@@ -4,11 +4,12 @@ this_file: TODO.md
 
 # TODO
 
-Do it! Remember, keep it simple, effective, eyes on the goal! 
+Do it! Remember, keep it simple, effective, eyes on the goal!
 
 ## 1. Core Implementation
 
 - [x] **Legacy API (Shell Script Port)**
+
   - *Core Functionality*:
     - [x] Port server selection from shell script
       - [x] Use `https://nordvpn.com/wp-admin/admin-ajax.php` endpoint
@@ -30,6 +31,7 @@ Do it! Remember, keep it simple, effective, eyes on the goal!
     - [x] Add clear error messages using loguru
 
 - [x] **Njord API Integration**
+
   - *Core Integration*:
     - [x] Clean up njord client implementation
     - [x] Remove async patterns
@@ -103,6 +105,7 @@ Do it! Remember, keep it simple, effective, eyes on the goal!
 ## 4. Testing & Documentation
 
 - [!] **Core Tests**
+
   - *Unit Tests*:
     - [!] Legacy API core functions
     - [!] Njord API wrapper
@@ -114,6 +117,7 @@ Do it! Remember, keep it simple, effective, eyes on the goal!
     - [!] API selection
 
 - [!] **Documentation**
+
   - *Core Docs*:
     - [x] Installation guide
     - [x] API usage examples
@@ -126,24 +130,28 @@ Do it! Remember, keep it simple, effective, eyes on the goal!
 ## 5. Development Guidelines
 
 1. **Code Style**:
+
    - [x] Use type hints
    - [x] Keep functions small and focused
    - [x] Use loguru for logging
    - [x] Follow PEP 8
 
-2. **Error Handling**:
+1. **Error Handling**:
+
    - [x] Use custom error classes
    - [x] Keep error messages clear
    - [x] Use tenacity for retries
    - [x] Log errors with loguru
 
-3. **Testing**:
+1. **Testing**:
+
    - [!] Write tests as you implement
    - [!] Mock external services
    - [!] Test both APIs
    - [!] Test error conditions
 
-4. **Dependencies**:
+1. **Dependencies**:
+
    - [x] Keep minimal
    - [x] Pin versions
    - [x] Document requirements
@@ -154,6 +162,7 @@ Remember: Focus on reliability and simplicity over features. Keep both APIs work
 ## 6. Code Quality Improvements
 
 - [!] **Security Fixes**
+
   - *API Calls*:
     - [ ] Add timeouts to all requests calls
     - [ ] Add proper error handling for timeouts
@@ -168,6 +177,7 @@ Remember: Focus on reliability and simplicity over features. Keep both APIs work
     - [ ] Mock sensitive operations
 
 - [!] **Code Cleanup**
+
   - *Error Handling*:
     - [ ] Replace blind exceptions with specific ones
     - [ ] Add proper error context
@@ -182,6 +192,7 @@ Remember: Focus on reliability and simplicity over features. Keep both APIs work
     - [ ] Remove unused types
 
 - [!] **Test Infrastructure**
+
   - *Setup*:
     - [ ] Add proper hatch configuration
     - [ ] Set up pytest fixtures

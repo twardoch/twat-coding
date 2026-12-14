@@ -16,45 +16,45 @@ readme = "README.md" # Path to README file
 requires-python = ">=3.12" # Minimum Python version
 license = { text = "Apache-2.0" } # License type
 keywords = [
-    "twat", # Main package family
-    "coding", # Package focus
-    "development"
-    # Target audience
+  "twat",        # Main package family
+  "coding",      # Package focus
+  "development",
+  # Target audience
 ]
 # PyPI classifiers for package categorization
 classifiers = [
-    "Development Status :: 4 - Beta",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: Implementation :: CPython",
-    "Programming Language :: Python :: Implementation :: PyPy",
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Programming Language :: Python :: Implementation :: PyPy",
 ]
 
 # Core dependencies (must come BEFORE [[project.authors]] — otherwise TOML
 # attaches them to the author table, not [project])
 dependencies = [
-    "pydantic>=2.6.1",
-    "pydantic-settings>=2.1.0",
-    "loguru>=0.7.2",
-    "rich>=13.7.0",
-    "fire>=0.5.0",
-    "click>=8.1.7",
-    "psutil>=5.9.8",
-    "memory-profiler>=0.61.0",
-    "docstring-parser>=0.15",
-    "mypy>=1.8.0",
-    "black>=24.1.1",
-    "isort>=5.13.2",
-    "networkx>=3.2.1",
-    "radon>=6.0.1",
-    "coverage>=7.4.1",
-    "pydocstyle>=6.3.0",
-    "importlab>=0.8",
-    "toml>=0.10.2",
-    "types-toml>=0.10.8.7",
-    "mypy-extensions>=1.0.0",
+  "pydantic>=2.6.1",
+  "pydantic-settings>=2.1.0",
+  "loguru>=0.7.2",
+  "rich>=13.7.0",
+  "fire>=0.5.0",
+  "click>=8.1.7",
+  "psutil>=5.9.8",
+  "memory-profiler>=0.61.0",
+  "docstring-parser>=0.15",
+  "mypy>=1.8.0",
+  "black>=24.1.1",
+  "isort>=5.13.2",
+  "networkx>=3.2.1",
+  "radon>=6.0.1",
+  "coverage>=7.4.1",
+  "pydocstyle>=6.3.0",
+  "importlab>=0.8",
+  "toml>=0.10.2",
+  "types-toml>=0.10.8.7",
+  "mypy-extensions>=1.0.0",
 ]
 
 # Author information (MUST be last in [project] before sub-tables like [project.urls])
@@ -75,59 +75,57 @@ Source = "https://github.com/twardoch/twat-coding"
 #------------------------------------------------------------------------------
 [project.optional-dependencies]
 test = [
-    "pytest>=8.0.0", # Testing framework
-    "pytest-cov>=4.1.0", # Coverage reporting
-    "pytest-asyncio>=0.23.5", # Async test support
-    "pytest-benchmark>=4.0.0", # Benchmarking
-    "pytest-golden>=0.2.2", # Golden test files
-    "pytest-memray>=1.5.0", # Memory profiling
+  "pytest>=8.0.0",           # Testing framework
+  "pytest-cov>=4.1.0",       # Coverage reporting
+  "pytest-asyncio>=0.23.5",  # Async test support
+  "pytest-benchmark>=4.0.0", # Benchmarking
+  "pytest-golden>=0.2.2",    # Golden test files
+  "pytest-memray>=1.5.0",    # Memory profiling
 
 ]
 dev = [
-    "black>=24.1.1", # Code formatting
-    "ruff>=0.2.1", # Fast linting
-    "mypy>=1.8.0", # Type checking
-    "pre-commit>=3.6.0", # Git hooks
-    "python-semantic-release>=8.7.0", # Version management
-    "vulture>=2.10", # Dead code detection
-    "pyinstaller>=6.0.0", # Binary building
+  "black>=24.1.1",                  # Code formatting
+  "ruff>=0.2.1",                    # Fast linting
+  "mypy>=1.8.0",                    # Type checking
+  "pre-commit>=3.6.0",              # Git hooks
+  "python-semantic-release>=8.7.0", # Version management
+  "vulture>=2.10",                  # Dead code detection
+  "pyinstaller>=6.0.0",             # Binary building
 
 ]
 docs = [
-    "sphinx>=7.2.6", # Documentation generator
-    "sphinx-rtd-theme>=2.0.0", # Documentation theme
-    "sphinx-autodoc-typehints>=2.0.0", # Type hints in docs
-    "myst-parser>=3.0.0", # Markdown support
+  "sphinx>=7.2.6",                   # Documentation generator
+  "sphinx-rtd-theme>=2.0.0",         # Documentation theme
+  "sphinx-autodoc-typehints>=2.0.0", # Type hints in docs
+  "myst-parser>=3.0.0",              # Markdown support
 
 ]
 # All optional dependencies combined
 all = [
-    "black>=24.1.1",
-    "ruff>=0.2.1",
-    "mypy>=1.8.0",
-    "pre-commit>=3.6.0",
-    "python-semantic-release>=8.7.0",
-    "vulture>=2.10",
-    "pyinstaller>=6.0.0",
-    "pytest>=8.0.0",
-    "pytest-cov>=4.1.0",
-    "pytest-asyncio>=0.23.5",
-    "pytest-benchmark>=4.0.0",
-    "pytest-golden>=0.2.2",
-    "pytest-memray>=1.5.0",
-    "sphinx>=7.2.6",
-    "sphinx-rtd-theme>=2.0.0",
-    "sphinx-autodoc-typehints>=2.0.0",
-    "myst-parser>=3.0.0",
-    "twat-fs[all]>=2.7.7",
+  "black>=24.1.1",
+  "ruff>=0.2.1",
+  "mypy>=1.8.0",
+  "pre-commit>=3.6.0",
+  "python-semantic-release>=8.7.0",
+  "vulture>=2.10",
+  "pyinstaller>=6.0.0",
+  "pytest>=8.0.0",
+  "pytest-cov>=4.1.0",
+  "pytest-asyncio>=0.23.5",
+  "pytest-benchmark>=4.0.0",
+  "pytest-golden>=0.2.2",
+  "pytest-memray>=1.5.0",
+  "sphinx>=7.2.6",
+  "sphinx-rtd-theme>=2.0.0",
+  "sphinx-autodoc-typehints>=2.0.0",
+  "myst-parser>=3.0.0",
+  "twat-fs[all]>=2.7.7",
 ]
 #------------------------------------------------------------------------------
 # BUILD SYSTEM CONFIGURATION
 # Defines the tools required to build the package.
 #------------------------------------------------------------------------------
-fs = [
-    "twat-fs[all]>=2.7.7",
-]
+fs = ["twat-fs[all]>=2.7.7"]
 [build-system]
 requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
@@ -149,14 +147,14 @@ version-file = "src/twat_coding/__version__.py"
 # Define what to include in the sdist explicitly for clarity
 [tool.hatch.build.targets.sdist]
 include = [
-    "/src",
-    "/tests",
-    "/docs", # Include docs if they exist
-    "pyproject.toml",
-    "README.md",
-    "LICENSE",
-    ".pre-commit-config.yaml",
-    ".gitignore"
+  "/src",
+  "/tests",
+  "/docs",                   # Include docs if they exist
+  "pyproject.toml",
+  "README.md",
+  "LICENSE",
+  ".pre-commit-config.yaml",
+  ".gitignore",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -167,25 +165,28 @@ packages = ["src/twat_coding"]
 
 [tool.hatch.envs.default]
 dependencies = [
-    "pytest>=8.0.0",
-    "pytest-cov>=4.1.0",
-    "fire>=0.5.0",
-    "rich>=13.7.0",
-    "uv", # Add uv for environment management if desired within hatch
-    "loguru>=0.7.2", # Explicitly add loguru here
-    "pydantic-settings>=2.1.0", # Explicitly add pydantic-settings
-    "docstring-parser>=0.15", # Explicitly add docstring-parser
-    "networkx>=3.2.1", # Explicitly add networkx
-    "toml>=0.10.2", # Explicitly add toml
-    "pydocstyle>=6.3.0", # Explicitly add pydocstyle
-    "radon>=6.0.1", # Explicitly add radon
+  "pytest>=8.0.0",
+  "pytest-cov>=4.1.0",
+  "fire>=0.5.0",
+  "rich>=13.7.0",
+  "uv",                       # Add uv for environment management if desired within hatch
+  "loguru>=0.7.2",            # Explicitly add loguru here
+  "pydantic-settings>=2.1.0", # Explicitly add pydantic-settings
+  "docstring-parser>=0.15",   # Explicitly add docstring-parser
+  "networkx>=3.2.1",          # Explicitly add networkx
+  "toml>=0.10.2",             # Explicitly add toml
+  "pydocstyle>=6.3.0",        # Explicitly add pydocstyle
+  "radon>=6.0.1",             # Explicitly add radon
 ]
 features = ["all"] # Ensure project + all extras are installed
 
 [tool.hatch.envs.default.scripts]
 test = "pytest {args:tests}"
 test-cov = "pytest --cov=src/twat_coding --cov-report=term-missing {args:tests}"
-cov-report = ["- coverage combine", "coverage report html xml"] # Generate HTML and XML reports
+cov-report = [
+  "- coverage combine",
+  "coverage report html xml",
+] # Generate HTML and XML reports
 cov = ["test-cov", "cov-report"]
 
 #------------------------------------------------------------------------------
@@ -202,60 +203,60 @@ output-format = "github" # For GitHub Actions annotations
 
 [tool.ruff.lint]
 select = [
-    "A",
-    "ARG",
-    "B",
-    "C",
-    "DTZ",
-    "E",
-    "EM",
-    "F",
-    "FBT",
-    "I",
-    "ICN",
-    "ISC",
-    "N",
-    "PLC",
-    "PLE",
-    "PLR",
-    "PLW",
-    "Q",
-    "RUF",
-    "S",
-    "T",
-    "TID",
-    "UP",
-    "W",
-    "YTT",
+  "A",
+  "ARG",
+  "B",
+  "C",
+  "DTZ",
+  "E",
+  "EM",
+  "F",
+  "FBT",
+  "I",
+  "ICN",
+  "ISC",
+  "N",
+  "PLC",
+  "PLE",
+  "PLR",
+  "PLW",
+  "Q",
+  "RUF",
+  "S",
+  "T",
+  "TID",
+  "UP",
+  "W",
+  "YTT",
 ]
 ignore = [
-    "ARG001",
-    "ARG002",
-    "ARG004",
-    "ARG005",
-    "B904",
-    "C901",
-    "DTZ005",
-    "E501",
-    "F401",
-    "F811",
-    "FBT001",
-    "FBT002",
-    "FBT003",
-    "I001",
-    "ISC001",
-    "N803",
-    "PLR0911",
-    "PLR0912",
-    "PLR0913",
-    "PLR0915",
-    "PLR2004",
-    "PLC0415",
-    "PLW1510",
-    "S311",
-    "S603",
-    "S607",
-    "T201",
+  "ARG001",
+  "ARG002",
+  "ARG004",
+  "ARG005",
+  "B904",
+  "C901",
+  "DTZ005",
+  "E501",
+  "F401",
+  "F811",
+  "FBT001",
+  "FBT002",
+  "FBT003",
+  "I001",
+  "ISC001",
+  "N803",
+  "PLR0911",
+  "PLR0912",
+  "PLR0913",
+  "PLR0915",
+  "PLR2004",
+  "PLC0415",
+  "PLW1510",
+  "S311",
+  "S603",
+  "S607",
+  "T201",
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -300,23 +301,23 @@ python_files = "test_*.py"
 python_classes = "Test*"
 python_functions = "test_*"
 filterwarnings = [
-    "ignore::DeprecationWarning", # Ignore general deprecation warnings if too noisy
+  "ignore::DeprecationWarning", # Ignore general deprecation warnings if too noisy
 ]
 markers = [
-    "benchmark: marks tests as benchmarks (select with '-m benchmark')",
-    "unit: mark a test as a unit test",
-    "integration: mark a test as an integration test",
-    "slow: marks tests as slow (select with '-m slow')",
-    "online: marks tests that require internet access",
-    "requires_api_key: marks tests that require API keys",
+  "benchmark: marks tests as benchmarks (select with '-m benchmark')",
+  "unit: mark a test as a unit test",
+  "integration: mark a test as an integration test",
+  "slow: marks tests as slow (select with '-m slow')",
+  "online: marks tests that require internet access",
+  "requires_api_key: marks tests that require API keys",
 ]
 
 # CLI entry points
 [project.scripts]
-twat-coding              = "twat_coding.__main__:main"
-twat-coding-version      = "twat_coding.__main__:cmd_version"
-twat-coding-pystubnik    = "twat_coding.__main__:cmd_pystubnik"
-twat-coding-imports      = "twat_coding.__main__:cmd_imports"
+twat-coding = "twat_coding.__main__:main"
+twat-coding-version = "twat_coding.__main__:cmd_version"
+twat-coding-pystubnik = "twat_coding.__main__:cmd_pystubnik"
+twat-coding-imports = "twat_coding.__main__:cmd_imports"
 
 # Plugin entry points
 [project.entry-points."twat.plugins"]
@@ -327,16 +328,16 @@ coding = "twat_coding"
 source = ["twat_coding"]
 branch = true
 omit = [
-    "src/twat_coding/_version.py", # Exclude generated version file
-    "tests/*",
-    "**/__main__.py",
+  "src/twat_coding/_version.py", # Exclude generated version file
+  "tests/*",
+  "**/__main__.py",
 ]
 
 [tool.coverage.paths]
 source = [
-    "src/twat_coding",
-    ".tox/*/lib/python*/site-packages/twat_coding",
-    "*/src/twat_coding"
+  "src/twat_coding",
+  ".tox/*/lib/python*/site-packages/twat_coding",
+  "*/src/twat_coding",
 ]
 # twat_coding = ["src/twat_coding", "*/twat-coding/src/twat_coding"] # Old format
 # tests = ["tests", "*/twat-coding/tests"] # Not needed for source coverage
@@ -346,40 +347,40 @@ show_missing = true
 skip_covered = true
 fail_under = 80 # Example: Enforce a minimum coverage percentage
 exclude_lines = [
-    "pragma: no cover",
-    "def __repr__",
-    "def __str__",
-    "if self.debug:",
-    "raise NotImplementedError",
-    "if __name__ == .__main__.:",
-    "if TYPE_CHECKING:",
-    "if typing.TYPE_CHECKING:",
-    "except ImportError:",
-    "else:", # Often part of try/except blocks for typing imports
-    "    pass", # Can be part of stubs or abstract methods
+  "pragma: no cover",
+  "def __repr__",
+  "def __str__",
+  "if self.debug:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+  "if TYPE_CHECKING:",
+  "if typing.TYPE_CHECKING:",
+  "except ImportError:",
+  "else:",                      # Often part of try/except blocks for typing imports
+  "    pass",                   # Can be part of stubs or abstract methods
 ]
 ignore_errors = true
 # omit = ["tests/*", "setup.py", "src/twat_coding/__about__.py"] # Old, covered by tool.coverage.run.omit
 
 [tool.hatch.envs.lint]
 dependencies = [
-    "black>=24.1.1", # Black is still useful for specific formatting tasks or as a pre-commit hook
-    "mypy>=1.8.0",
-    "ruff>=0.2.1", # Ensure ruff is available in the lint env
-    "vulture>=2.10"
+  "black>=24.1.1", # Black is still useful for specific formatting tasks or as a pre-commit hook
+  "mypy>=1.8.0",
+  "ruff>=0.2.1",   # Ensure ruff is available in the lint env
+  "vulture>=2.10",
 ]
 
 [tool.hatch.envs.lint.scripts]
 typing = "mypy --install-types --non-interactive {args:src/twat_coding tests}"
 style = [
-    "ruff check {args:src/twat_coding tests}",
-    "ruff format --check {args:src/twat_coding tests}"
+  "ruff check {args:src/twat_coding tests}",
+  "ruff format --check {args:src/twat_coding tests}",
 ]
 check = ["style", "typing", "dead-code"] # Combined check
 fmt = [
-    "ruff format {args:src/twat_coding tests}",
-    "ruff check --fix --unsafe-fixes {args:src/twat_coding tests}",
-    "style" # Run style checks again after formatting
+  "ruff format {args:src/twat_coding tests}",
+  "ruff check --fix --unsafe-fixes {args:src/twat_coding tests}",
+  "style",                                                        # Run style checks again after formatting
 ]
 dead-code = "vulture src/twat_coding tests --min-confidence 80"
 # 'all' script can be removed if 'check' and 'fmt' are preferred entry points
@@ -391,20 +392,23 @@ features = ["all"]
 
 [tool.hatch.envs.docs]
 dependencies = [
-    "sphinx>=7.2.6",
-    "sphinx-rtd-theme>=2.0.0",
-    "sphinx-autodoc-typehints>=2.0.0",
-    "myst-parser>=3.0.0",
+  "sphinx>=7.2.6",
+  "sphinx-rtd-theme>=2.0.0",
+  "sphinx-autodoc-typehints>=2.0.0",
+  "myst-parser>=3.0.0",
 ]
 [tool.hatch.envs.docs.scripts]
 build = "sphinx-build docs docs/_build/html -b html"
 serve = "sphinx-autobuild docs docs/_build/html --host 0.0.0.0 --port 8000 --open-browser"
 
 [tool.hatch.envs.build]
-dependencies = ["hatch-vcs", "hatchling"] # Ensure build tools are in this env if building isolated
+dependencies = [
+  "hatch-vcs",
+  "hatchling",
+] # Ensure build tools are in this env if building isolated
 [tool.hatch.envs.build.scripts]
 clean = "python -c \"import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ['dist', 'build', 'src/twat_coding.egg-info', 'src/twat_coding/_version.py']]\"" # Clean build artifacts
-build = "clean && hatch build" # Build sdist and wheel
+build = "clean && hatch build"                                                                                                                                      # Build sdist and wheel
 all = ["build"]
 
 
