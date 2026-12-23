@@ -14,7 +14,7 @@ dynamic = ["version"] # Fields set dynamically at build time
 description = "A Python package for generating type stubs" # Short description
 readme = "README.md" # Path to README file
 requires-python = ">=3.12" # Minimum Python version
-license = { text = "Apache-2.0" } # License type
+license = "MIT"
 keywords = [
   "twat",        # Main package family
   "coding",      # Package focus
@@ -25,8 +25,6 @@ keywords = [
 classifiers = [
   "Development Status :: 4 - Beta",
   "Programming Language :: Python",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: Implementation :: CPython",
   "Programming Language :: Python :: Implementation :: PyPy",
@@ -40,21 +38,14 @@ dependencies = [
   "loguru>=0.7.2",
   "rich>=13.7.0",
   "fire>=0.5.0",
-  "click>=8.1.7",
   "psutil>=5.9.8",
   "memory-profiler>=0.61.0",
   "docstring-parser>=0.15",
-  "mypy>=1.8.0",
-  "black>=24.1.1",
-  "isort>=5.13.2",
   "networkx>=3.2.1",
   "radon>=6.0.1",
   "coverage>=7.4.1",
   "pydocstyle>=6.3.0",
-  "importlab>=0.8",
   "toml>=0.10.2",
-  "types-toml>=0.10.8.7",
-  "mypy-extensions>=1.0.0",
 ]
 
 # Author information (MUST be last in [project] before sub-tables like [project.urls])
@@ -75,13 +66,9 @@ Source = "https://github.com/twardoch/twat-coding"
 #------------------------------------------------------------------------------
 [project.optional-dependencies]
 test = [
-  "pytest>=8.0.0",           # Testing framework
-  "pytest-cov>=4.1.0",       # Coverage reporting
-  "pytest-asyncio>=0.23.5",  # Async test support
-  "pytest-benchmark>=4.0.0", # Benchmarking
-  "pytest-golden>=0.2.2",    # Golden test files
-  "pytest-memray>=1.5.0",    # Memory profiling
-
+  "pytest>=8.3.0",
+  "pytest-cov>=6.0.0",
+  "pytest-asyncio>=0.25.0",
 ]
 dev = [
   "black>=24.1.1",                  # Code formatting
@@ -90,7 +77,6 @@ dev = [
   "pre-commit>=3.6.0",              # Git hooks
   "python-semantic-release>=8.7.0", # Version management
   "vulture>=2.10",                  # Dead code detection
-  "pyinstaller>=6.0.0",             # Binary building
 
 ]
 docs = [
@@ -100,27 +86,9 @@ docs = [
   "myst-parser>=3.0.0",              # Markdown support
 
 ]
-# All optional dependencies combined
-all = [
-  "black>=24.1.1",
-  "ruff>=0.2.1",
-  "mypy>=1.8.0",
-  "pre-commit>=3.6.0",
-  "python-semantic-release>=8.7.0",
-  "vulture>=2.10",
-  "pyinstaller>=6.0.0",
-  "pytest>=8.0.0",
-  "pytest-cov>=4.1.0",
-  "pytest-asyncio>=0.23.5",
-  "pytest-benchmark>=4.0.0",
-  "pytest-golden>=0.2.2",
-  "pytest-memray>=1.5.0",
-  "sphinx>=7.2.6",
-  "sphinx-rtd-theme>=2.0.0",
-  "sphinx-autodoc-typehints>=2.0.0",
-  "myst-parser>=3.0.0",
-  "twat-fs[all]>=2.7.7",
-]
+# No optional runtime features yet.
+all = []
+
 #------------------------------------------------------------------------------
 # BUILD SYSTEM CONFIGURATION
 # Defines the tools required to build the package.
@@ -157,45 +125,17 @@ include = [
   ".gitignore",
 ]
 
+[tool.hatch.envs.hatch-test]
+features = ["test"]
+
 [tool.hatch.build.targets.wheel]
 # For an src-layout, Hatchling typically auto-detects `src/twat_coding`
 # or you can specify it via `packages` in this target or globally.
 # Files within src/twat_coding (like py.typed and data/) are included by default.
 packages = ["src/twat_coding"]
 
-[tool.hatch.envs.default]
-dependencies = [
-  "pytest>=8.0.0",
-  "pytest-cov>=4.1.0",
-  "fire>=0.5.0",
-  "rich>=13.7.0",
-  "uv",                       # Add uv for environment management if desired within hatch
-  "loguru>=0.7.2",            # Explicitly add loguru here
-  "pydantic-settings>=2.1.0", # Explicitly add pydantic-settings
-  "docstring-parser>=0.15",   # Explicitly add docstring-parser
-  "networkx>=3.2.1",          # Explicitly add networkx
-  "toml>=0.10.2",             # Explicitly add toml
-  "pydocstyle>=6.3.0",        # Explicitly add pydocstyle
-  "radon>=6.0.1",             # Explicitly add radon
-]
-features = ["all"] # Ensure project + all extras are installed
-
-[tool.hatch.envs.default.scripts]
-test = "pytest {args:tests}"
-test-cov = "pytest --cov=src/twat_coding --cov-report=term-missing {args:tests}"
-cov-report = [
-  "- coverage combine",
-  "coverage report html xml",
-] # Generate HTML and XML reports
-cov = ["test-cov", "cov-report"]
-
-#------------------------------------------------------------------------------
-# DEVELOPMENT TOOL CONFIGURATIONS
-# Settings for various development tools like Ruff, MyPy, Pytest.
-#------------------------------------------------------------------------------
-# Ruff configuration (linter and formatter)
 [tool.ruff]
-target-version = "py310"
+target-version = "py312"
 line-length = 120
 fix = true
 unsafe-fixes = true
@@ -361,56 +301,6 @@ exclude_lines = [
 ]
 ignore_errors = true
 # omit = ["tests/*", "setup.py", "src/twat_coding/__about__.py"] # Old, covered by tool.coverage.run.omit
-
-[tool.hatch.envs.lint]
-dependencies = [
-  "black>=24.1.1", # Black is still useful for specific formatting tasks or as a pre-commit hook
-  "mypy>=1.8.0",
-  "ruff>=0.2.1",   # Ensure ruff is available in the lint env
-  "vulture>=2.10",
-]
-
-[tool.hatch.envs.lint.scripts]
-typing = "mypy --install-types --non-interactive {args:src/twat_coding tests}"
-style = [
-  "ruff check {args:src/twat_coding tests}",
-  "ruff format --check {args:src/twat_coding tests}",
-]
-check = ["style", "typing", "dead-code"] # Combined check
-fmt = [
-  "ruff format {args:src/twat_coding tests}",
-  "ruff check --fix --unsafe-fixes {args:src/twat_coding tests}",
-  "style",                                                        # Run style checks again after formatting
-]
-dead-code = "vulture src/twat_coding tests --min-confidence 80"
-# 'all' script can be removed if 'check' and 'fmt' are preferred entry points
-
-[tool.hatch.envs.test] # This environment is implicitly used by `hatch run test`
-features = ["all"]
-# pytest, pytest-cov etc. are pulled from the project's "all" extra (which includes "test" extra).
-# Scripts for test environment are usually invoked directly via hatch run test:test-cov etc.
-
-[tool.hatch.envs.docs]
-dependencies = [
-  "sphinx>=7.2.6",
-  "sphinx-rtd-theme>=2.0.0",
-  "sphinx-autodoc-typehints>=2.0.0",
-  "myst-parser>=3.0.0",
-]
-[tool.hatch.envs.docs.scripts]
-build = "sphinx-build docs docs/_build/html -b html"
-serve = "sphinx-autobuild docs docs/_build/html --host 0.0.0.0 --port 8000 --open-browser"
-
-[tool.hatch.envs.build]
-dependencies = [
-  "hatch-vcs",
-  "hatchling",
-] # Ensure build tools are in this env if building isolated
-[tool.hatch.envs.build.scripts]
-clean = "python -c \"import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ['dist', 'build', 'src/twat_coding.egg-info', 'src/twat_coding/_version.py']]\"" # Clean build artifacts
-build = "clean && hatch build"                                                                                                                                      # Build sdist and wheel
-all = ["build"]
-
 
 [tool.pytest-benchmark]
 warmup = true
