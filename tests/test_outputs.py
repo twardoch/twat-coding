@@ -43,6 +43,32 @@ def test_plugin_numeric_path_and_overwrite(tmp_path: Path, monkeypatch: pytest.M
     assert "x: int" in target.read_text()
 
 
+@pytest.mark.parametrize("command", ["generate", "generate-dir"])
+def test_sort_imports_false_preserves_source_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, command: str
+) -> None:
+    source = tmp_path / "a.py"
+    imports = """from typing import Optional as O
+import sys, os
+from pathlib import Path as P
+from typing import Union as U
+import json as js
+"""
+    source.write_text(imports)
+    target = source.with_suffix(".pyi") if command == "generate" else tmp_path / "stubs/a.pyi"
+    input_path = source if command == "generate" else tmp_path
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["twat-coding", "pystubnik", command, str(input_path), "--sort-imports=false"],
+    )
+
+    main()
+
+    import_lines = [line for line in target.read_text().splitlines() if line.startswith(("import ", "from "))]
+    assert import_lines == imports.splitlines()
+
+
 @pytest.mark.asyncio
 async def test_generate_stub_protects_source_and_existing_files(tmp_path: Path) -> None:
     source = tmp_path / "a.py"

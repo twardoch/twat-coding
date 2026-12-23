@@ -225,6 +225,8 @@ def test_quoted_annotations(annotation: str) -> None:
         "Union[int, f().User]",
         "typing.Union[int, f()]",
         "Optional[Union[str, 1]]",
+        'Union["Union[int, -1]", str]',
+        'Union["Optional[typing.Union[int, -1]]", str]',
     ],
 )
 def test_invalid_union(annotation: str) -> None:

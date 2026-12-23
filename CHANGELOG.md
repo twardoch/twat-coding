@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- Reject malformed nested `Union` types inside quoted forward references in docstrings.
+- Preserve source import order in `generate` and `generate-dir` with `--sort-imports=false` and in `StubGenerator` with `sort_imports=False`.
 - Preflight every stub destination against all inputs, including aliases, and publish each completed stub through the host’s atomic output helper.
 - Failed commands name the affected files and exit nonzero. Batch generation reports individual failures after processing the remaining files.
 - Preserve quotes, backslashes and indentation in docstrings. Validate Union members with Python’s AST so quoted forward references and literal brackets work.

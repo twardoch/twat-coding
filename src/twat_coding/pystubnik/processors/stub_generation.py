@@ -50,6 +50,7 @@ class StubVisitor(NodeVisitor):
             "typing": [],
             "local": [],
         }
+        self.source_imports: list[Import | ImportFrom] = []
         self.classes: list[ClassDef] = []
         self.functions: list[FunctionDef] = []
         self.assignments: list[Assign | AnnAssign] = []
@@ -94,6 +95,9 @@ class StubVisitor(NodeVisitor):
 
     def visit_Import(self, node: Import) -> None:
         """Visit import statements."""
+        if not self.config.sort_imports:
+            self.source_imports.append(node)
+            return
         for name in node.names:
             if name.name == "pathlib" or name.name.startswith("pathlib."):
                 self.imports["pathlib"].append(node)
@@ -106,6 +110,9 @@ class StubVisitor(NodeVisitor):
 
     def visit_ImportFrom(self, node: ImportFrom) -> None:
         """Visit from-import statements."""
+        if not self.config.sort_imports:
+            self.source_imports.append(node)
+            return
         if node.level > 0:
             # Preserve relative imports with dots
             self.imports["local"].append(node)
@@ -127,7 +134,10 @@ class StubVisitor(NodeVisitor):
             self.imports["stdlib"].append(node)
 
     def get_sorted_imports(self) -> list[str]:  # Use List from typing
-        """Get sorted imports in the correct order."""
+        """Get sorted imports, or preserve source order when sorting is disabled."""
+        if not self.config.sort_imports:
+            return [unparse(node) for node in self.source_imports]
+
         sorted_imports: list[str] = []
 
         # Standard library imports first
