@@ -15,7 +15,7 @@ T = TypeVar("T")
 U = TypeVar("U")
 
 
-def process_parallel(
+def process_parallel[T, U](
     items: Iterable[T],
     process_func: Callable[[T], U],
     max_workers: int | None = None,

@@ -28,7 +28,7 @@ class TypeInferenceProcessor:
         re.compile(r"_tuple$"): tuple,
     }
 
-    def __init__(
+    def __init__(  # noqa: PLR0917
         self,
         type_registry: TypeRegistry | None = None,
         confidence_threshold: float = 0.5,

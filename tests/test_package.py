@@ -183,29 +183,30 @@ def test_docstring_type_extraction() -> None:
 
     # Test malformed or ambiguous union type strings
     import pytest
+    from twat_coding.pystubnik.types.docstring import TypeInferenceError
 
     # Missing types
-    with pytest.raises(Exception):
+    with pytest.raises(TypeInferenceError):
         extractor._parse_type_string("Union[]")
 
     # Extra delimiters
-    with pytest.raises(Exception):
+    with pytest.raises(TypeInferenceError):
         extractor._parse_type_string("Union[int,,str]")
 
     # Invalid syntax: no closing bracket
-    with pytest.raises(Exception):
+    with pytest.raises(TypeInferenceError):
         extractor._parse_type_string("Union[int, str")
 
     # Invalid syntax: no opening bracket
-    with pytest.raises(Exception):
+    with pytest.raises(TypeInferenceError):
         extractor._parse_type_string("Unionint, str]")
 
     # Only delimiter, no types
-    with pytest.raises(Exception):
+    with pytest.raises(TypeInferenceError):
         extractor._parse_type_string("Union[ , ]")
 
     # Non-type in union
-    with pytest.raises(Exception):
+    with pytest.raises(TypeInferenceError):
         extractor._parse_type_string("Union[int, 123]")
 
     # Test more complex types
@@ -272,7 +273,7 @@ def test_stub_generation_config(tmp_path: Path) -> None:
     """Test stub generation with different configurations."""
     test_file = tmp_path / "test_config.py"
     test_file.write_text("""
-class PrivateClass:
+class _PrivateClass:
     \"\"\"Private class docstring.\"\"\"
     def __private_method(self) -> None:
         pass
@@ -313,7 +314,7 @@ class PublicClass:
     stub_content = generator.generate_stub(test_file)
 
     # Verify private members are excluded
-    assert "class PrivateClass:" not in stub_content
+    assert "class _PrivateClass:" not in stub_content
     assert "def __private_method" not in stub_content
     assert "class PublicClass:" in stub_content
     assert "def public_method" in stub_content

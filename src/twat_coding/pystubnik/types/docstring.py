@@ -58,6 +58,27 @@ class DocstringTypeInfo:
     raises: list[tuple[TypeInfo, str]]  # (exception_type, description)
 
 
+def _reject_malformed(type_str: str) -> None:
+    """Raise ValueError for unbalanced brackets or a malformed ``Union[...]``."""
+    if type_str.count("[") != type_str.count("]"):
+        msg = "unbalanced brackets"
+        raise ValueError(msg)
+    if not type_str.startswith("Union["):
+        return
+    try:
+        node = ast.parse(type_str, mode="eval").body
+    except SyntaxError as e:
+        msg = "not a valid Union expression"
+        raise ValueError(msg) from e
+    if not isinstance(node, ast.Subscript):
+        return
+    members = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+    for member in members:
+        if isinstance(member, ast.Constant) and member.value is not None:
+            msg = f"not a type: {member.value!r}"
+            raise ValueError(msg)
+
+
 class DocstringTypeExtractor:
     """Extract type information from docstrings."""
 
@@ -271,6 +292,7 @@ class DocstringTypeExtractor:
         """
         try:
             type_str = type_str.strip()
+            _reject_malformed(type_str)
 
             # Try simple type first
             if result := self._parse_simple_type(type_str):

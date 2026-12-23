@@ -1,6 +1,6 @@
 """Error handling system for stub generation."""
 
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Any
 
 try:
@@ -24,7 +24,7 @@ except ImportError:
             super().__init__(message)
 
 
-class ErrorCode(str, Enum):
+class ErrorCode(StrEnum):
     """Error codes for stub generation."""
 
     # AST-related errors (AST*)

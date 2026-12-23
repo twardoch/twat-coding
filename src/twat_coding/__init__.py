@@ -7,13 +7,12 @@ from .__version__ import __version__
 from .pystubnik.config import StubConfig
 from .pystubnik.processors.stub_generation import StubGenerator
 
-try:
-    from .pystubnik.cli import main
-except ImportError:
 
-    def main() -> None:
-        """CLI entry point for twat-coding."""
-        print("twat-coding CLI not configured.")
+def main() -> None:
+    """Run the command line interface. Called by ``twat coding``."""
+    from twat_coding.__main__ import main as cli_main
+
+    cli_main()
 
 
 __all__ = [

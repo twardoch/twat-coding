@@ -212,7 +212,7 @@ class ImportanceProcessor(Processor):
             return self._file_scores.get(str(file_path), 1.0)
         return 1.0
 
-    def should_include(
+    def should_include(  # noqa: PLR0917
         self,
         name: str,
         score: float | None = None,

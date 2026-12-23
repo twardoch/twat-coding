@@ -1,6 +1,8 @@
 """Integration tests for the complete workflow."""
 
+import ast
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -111,7 +113,7 @@ def test_single_file_stub_generation(sample_project):
     content = stub_file.read_text()
 
     # Check imports
-    assert "from typing import List, Dict, Optional" in content
+    assert "from typing import Dict, List, Optional" in content
     assert "from pathlib import Path" in content
 
     # Check function signature
@@ -240,26 +242,30 @@ def test_command_line_interface_integration(sample_project):
     main_file = sample_project / "main.py"
     stub_file = sample_project / "cli_test.pyi"
 
-    try:
-        # Test CLI command directly
-        result = subprocess.run(
-            ["python", "-m", "twat_coding.pystubnik.cli", "generate", str(main_file), "--output_path", str(stub_file)],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
+    subprocess.run(
+        [sys.executable, "-m", "twat_coding", "pystubnik", "generate", str(main_file), f"--output_path={stub_file}"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
 
-        # Verify command succeeded
-        assert result.returncode == 0
-        assert stub_file.exists()
+    assert "def process_files" in stub_file.read_text()
 
-        # Basic content check
-        content = stub_file.read_text()
-        assert "def process_files" in content
 
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        # CLI not available or not working - skip this test
-        pytest.skip("CLI command not available")
+def test_stub_structure_when_class_given_then_members_nested_once(sample_project):
+    """Methods and docstrings stay inside their definitions; locals do not leak."""
+    from twat_coding.pystubnik.config import StubConfig
+    from twat_coding.pystubnik.processors.stub_generation import StubGenerator
+
+    content = StubGenerator(StubConfig(input_path=sample_project)).generate_stub(sample_project / "main.py")
+
+    tree = ast.parse(content)
+    functions = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
+    assert functions == ["process_files"], content
+    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef))
+    assert ast.get_docstring(cls) == "A class for processing files."
+    assert "file_path" not in content
+    assert "Dict[str, str]" in content
 
 
 def test_error_handling_integration(tmp_path):

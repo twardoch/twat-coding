@@ -23,7 +23,7 @@ def test_installed_entry_points() -> None:
     """Installed metadata exposes the direct CLI and twat plugin entry."""
     console_scripts = metadata.entry_points(group="console_scripts")
     scripts = {entry_point.name: entry_point.value for entry_point in console_scripts}
-    assert scripts["twat-coding"] == "twat_coding.pystubnik.cli:main"
+    assert scripts["twat-coding"] == "twat_coding.__main__:main"
 
     plugin_entries = metadata.entry_points(group="twat.plugins")
     plugins = {entry_point.name: entry_point.value for entry_point in plugin_entries}
@@ -31,7 +31,7 @@ def test_installed_entry_points() -> None:
 
 
 def test_python_module_help_smoke() -> None:
-    """`python -m twat_coding --help` reaches the pystubnik CLI."""
+    """`python -m twat_coding --help` lists the pystubnik group."""
     result = subprocess.run(
         [sys.executable, "-m", "twat_coding", "--help"],
         check=False,
@@ -40,4 +40,4 @@ def test_python_module_help_smoke() -> None:
     )
     assert result.returncode == 0
     output = result.stdout + result.stderr
-    assert "CLI interface for pystubnik" in output
+    assert "pystubnik" in output

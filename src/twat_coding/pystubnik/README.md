@@ -67,10 +67,7 @@ The verbosity level is automatically adjusted based on the code's importance and
 from twat_coding.pystubnik import generate_stub, StubGenConfig, PathConfig
 
 # Basic usage
-result = generate_stub(
-    source_path="path/to/file.py",
-    output_path="path/to/output/file.py"
-)
+result = generate_stub(source_path="path/to/file.py", output_path="path/to/output/file.py")
 
 # Advanced configuration
 config = StubGenConfig(
@@ -102,11 +99,7 @@ config = StubGenConfig(
     ),
 )
 
-result = generate_stub(
-    source_path="path/to/file.py",
-    output_path="path/to/output/file.py",
-    config=config
-)
+result = generate_stub(source_path="path/to/file.py", output_path="path/to/output/file.py", config=config)
 
 # Process multiple files
 from twat_coding.pystubnik import SmartStubGenerator

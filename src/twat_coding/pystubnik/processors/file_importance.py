@@ -13,10 +13,14 @@ import importlib.util
 import json
 import os
 from dataclasses import dataclass, field
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 import toml
+from loguru import logger
 from radon.complexity import cc_visit
+
+if TYPE_CHECKING:
+    import networkx as nx
 
 # Type variables for better type safety
 T = TypeVar("T")
@@ -141,8 +145,8 @@ def get_additional_entry_points(package_dir: str) -> list[str]:
                 for script in scripts.values():
                     if os.path.exists(script) and script.endswith(".py"):
                         entry_points.append(script)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("Skipped during file importance analysis: {}", e)
     return entry_points
 
 
@@ -194,8 +198,8 @@ def _parse_imports_from_file(file: str, py_files: list[str]) -> list[tuple[str, 
         for node in ast.walk(tree):
             if isinstance(node, ast.Import | ast.ImportFrom):
                 edges.extend(_parse_import_node(file, node, py_files))
-    except Exception:
-        pass
+    except Exception as e:
+        logger.debug("Skipped during file importance analysis: {}", e)
     return edges
 
 
@@ -214,7 +218,7 @@ def build_import_graph(package_dir: str, py_files: list[str]) -> "nx.DiGraph":
     import networkx as nx
 
     # Create networkx graph
-    G = nx.DiGraph()
+    G = nx.DiGraph()  # noqa: N806
     for file in py_files:
         G.add_node(file)
 
@@ -331,7 +335,7 @@ def _calculate_centrality(
         return {k: float(v) for k, v in result.items()}
 
 
-def _print_results(
+def _print_results(  # noqa: PLR0917
     sorted_files: list[tuple[str, float]],
     package_dir: str,
     entry_points: dict[str, bool],
@@ -377,7 +381,7 @@ def prioritize_files(package_dir: str, config: FileImportanceConfig) -> dict[str
         return {}
 
     # Step 2: Build import graph and identify entry points
-    G = build_import_graph(package_dir, py_files)
+    G = build_import_graph(package_dir, py_files)  # noqa: N806
     entry_points = {file: is_entry_point(file) for file in py_files}
     additional_eps = get_additional_entry_points(package_dir)
     for ep in additional_eps:
@@ -428,8 +432,8 @@ def load_config(config_file: str | None) -> dict[str, Any]:
             with open(config_file) as f:
                 config = json.load(f)
                 return cast("dict[str, Any]", config)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug("Skipped during file importance analysis: {}", e)
     return {}
 
 

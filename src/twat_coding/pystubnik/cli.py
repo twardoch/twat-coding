@@ -6,7 +6,6 @@
 from pathlib import Path
 from typing import Any
 
-import fire
 from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn, TimeElapsedColumn
 
@@ -156,8 +155,3 @@ class PystubnikCLI:
 
             self.progress.remove_task(task)
             self.console.print(f"[green]Successfully generated stubs in {output_dir}[/green]")
-
-
-def main() -> None:
-    """Main entry point for the CLI."""
-    fire.Fire(PystubnikCLI)

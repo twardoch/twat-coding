@@ -19,14 +19,9 @@ def test_version_import():
     """Test that version can be imported from main module."""
     from twat_coding import __version__ as main_version
 
-    # Try to import from _version module
-    try:
-        from twat_coding._version import __version__ as version_module_version
+    from twat_coding.__version__ import __version__ as version_module_version
 
-        assert main_version == version_module_version
-    except ImportError:
-        # If _version module doesn't exist, main should have fallback
-        assert main_version == "0.0.1.dev0"
+    assert main_version == version_module_version
 
 
 def test_version_accessibility():
