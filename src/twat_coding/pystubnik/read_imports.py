@@ -30,11 +30,11 @@ def ast_to_source(node: ast.Import | ast.ImportFrom) -> str:
     raise ValueError(msg)
 
 
-def extract_imports(source: str) -> list[ast.Import | ast.ImportFrom]:
+def extract_imports(source: str | bytes) -> list[ast.Import | ast.ImportFrom]:
     """Extract import statements from Python source code.
 
     Args:
-        source: Python source code
+        source: Python source code. Bytes are decoded by their coding declaration, or as UTF-8.
 
     Returns:
         List of import nodes
@@ -59,7 +59,7 @@ def process_py_file(file_path: str | Path) -> None:
     """
     file_path = Path(file_path)
     try:
-        for node in extract_imports(file_path.read_text()):
+        for node in extract_imports(file_path.read_bytes()):
             print(ast_to_source(node))
     except (SyntaxError, UnicodeError) as exc:
         msg = f"{file_path}: {exc}"

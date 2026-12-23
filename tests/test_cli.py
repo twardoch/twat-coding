@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from twat_coding.__main__ import cmd_imports
+from twat_coding.pystubnik.read_imports import process_py_file
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -69,6 +70,16 @@ def test_imports_process(tmp_path: Path):
     output = result.stdout
     assert "import os" in output
     assert "from pathlib import Path" in output
+
+
+@pytest.mark.parametrize(
+    "data", [b"# coding: latin-1\nimport caf\xe9\n", b"import caf\xc3\xa9\n", b"\xef\xbb\xbfimport caf\xc3\xa9\n"]
+)
+def test_imports_decodes_source(tmp_path: Path, data: bytes, capsys: pytest.CaptureFixture[str]) -> None:
+    source = tmp_path / "source.py"
+    source.write_bytes(data)
+    process_py_file(source)
+    assert capsys.readouterr().out == "import caf\u00e9\n"
 
 
 @pytest.mark.parametrize("data", [b"def broken(", b"\xff"])

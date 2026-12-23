@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `twat-coding imports` honours a file's coding declaration and otherwise reads UTF-8. On Windows, non-ASCII names were garbled and invalid files were accepted.
+
 ## [3.0.0]
 
 ### Changed
