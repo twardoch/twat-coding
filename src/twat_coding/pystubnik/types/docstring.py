@@ -59,25 +59,35 @@ class DocstringTypeInfo:
     raises: list[tuple[TypeInfo, str]]  # (exception_type, description)
 
 
-def _reject_malformed(type_str: str) -> None:
-    """Raise ValueError for unbalanced brackets or a malformed ``Union[...]``."""
-    if type_str.count("[") != type_str.count("]"):
-        msg = "unbalanced brackets"
-        raise ValueError(msg)
-    if not type_str.startswith("Union["):
-        return
-    try:
-        node = ast.parse(type_str, mode="eval").body
-    except SyntaxError as e:
-        msg = "not a valid Union expression"
-        raise ValueError(msg) from e
-    if not isinstance(node, ast.Subscript):
-        return
-    members = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
-    for member in members:
-        if isinstance(member, ast.Constant) and member.value is not None:
-            msg = f"not a type: {member.value!r}"
-            raise ValueError(msg)
+def _is_union_member(node: ast.expr) -> bool:
+    match node:
+        case ast.Name() | ast.Constant(value=None):
+            return True
+        case ast.Attribute() | ast.Subscript():
+            while isinstance(node, ast.Attribute | ast.Subscript):
+                node = node.value
+            return isinstance(node, ast.Name)
+        case ast.Constant(value=str(reference)):
+            return _is_union_member(ast.parse(reference, mode="eval").body)
+        case ast.BinOp(left, ast.BitOr(), right):
+            return _is_union_member(left) and _is_union_member(right)
+        case _:
+            return False
+
+
+def _parse_annotation(type_str: str) -> ast.expr | None:
+    """Parse compound types and check Union arguments without evaluating them."""
+    if "[" not in type_str and "]" not in type_str and " or " not in type_str:
+        return None
+    annotation = ast.parse(type_str, mode="eval").body
+    for node in ast.walk(annotation):
+        match node:
+            case ast.Subscript(ast.Name("Union") | ast.Attribute(attr="Union"), args):
+                members = args.elts if isinstance(args, ast.Tuple) else [args]
+                if not members or not all(map(_is_union_member, members)):
+                    msg = f"Invalid Union arguments: {ast.unparse(args)}"
+                    raise ValueError(msg)
+    return annotation
 
 
 class DocstringTypeExtractor:
@@ -204,30 +214,9 @@ class DocstringTypeExtractor:
             )
         return None
 
-    def _parse_union_type(self, type_str: str) -> TypeInfo | None:
-        """Parse a union type string (e.g., "str or None").
-
-        Args:
-            type_str: Type string to parse
-
-        Returns:
-            TypeInfo for the union type if valid, None otherwise
-
-        Raises:
-            TypeInferenceError: If union type parsing fails
-
-        """
-        if " or " not in type_str:
-            return None
-
-        types = [self._parse_type_string(t.strip()) for t in type_str.split(" or ")]
-        if not types:
-            msg = "Empty union type"
-            raise TypeInferenceError(msg)
-        if len(types) == 1:
-            return types[0]
-
-        # Create a union of all types
+    def _parse_union_type(self, type_str: str, members: list[ast.expr]) -> TypeInfo:
+        """Combine types in a docstring expression such as `str or None`."""
+        types = [self._parse_type_string(ast.unparse(member)) for member in members]
         union_type = types[0].annotation
         for t in types[1:]:
             union_type = union_type | t.annotation
@@ -238,32 +227,26 @@ class DocstringTypeExtractor:
             metadata={"original": type_str, "union_types": types},
         )
 
-    def _parse_container_type(self, container: str, content: str) -> TypeInfo | None:
-        """Parse a container type like List[str] or Dict[str, int].
-
-        Args:
-            container: Container type name
-            content: Content type string
-
-        Returns:
-            TypeInfo for the container type if valid, None otherwise
-
-        """
+    def _parse_container_type(self, type_str: str, container: str, args: ast.expr) -> TypeInfo | None:
+        """Parse a container type like List[str] or Dict[str, int]."""
         if container.lower() in ("list", "set", "tuple"):
-            elem_type = self._parse_type_string(content)
+            elem_type = self._parse_type_string(ast.unparse(args))
             container_type = self.TYPE_MAPPINGS.get(container.lower(), list)
             return TypeInfo(
                 annotation=container_type[elem_type.annotation],  # type: ignore
                 source="docstring",
                 confidence=0.7,
                 metadata={
-                    "original": f"{container}[{content}]",
+                    "original": type_str,
                     "container": container,
                     "element_type": elem_type,
                 },
             )
         if container.lower() == "dict":
-            key_type, value_type = map(str.strip, content.split(","))
+            if not isinstance(args, ast.Tuple):
+                msg = "Expected key and value types"
+                raise ValueError(msg)
+            key_type, value_type = map(ast.unparse, args.elts)
             key_info = self._parse_type_string(key_type)
             value_info = self._parse_type_string(value_type)
             return TypeInfo(
@@ -271,7 +254,7 @@ class DocstringTypeExtractor:
                 source="docstring",
                 confidence=0.7,
                 metadata={
-                    "original": f"{container}[{content}]",
+                    "original": type_str,
                     "key_type": key_info,
                     "value_type": value_info,
                 },
@@ -293,21 +276,17 @@ class DocstringTypeExtractor:
         """
         try:
             type_str = type_str.strip()
-            _reject_malformed(type_str)
 
             # Try simple type first
             if result := self._parse_simple_type(type_str):
                 return result
 
-            # Try union type
-            if result := self._parse_union_type(type_str):
-                return result
-
-            # Try generic container type
-            if match := re.match(r"(\w+)\[(.*)\]", type_str):
-                container, content = match.groups()
-                if result := self._parse_container_type(container, content):
-                    return result
+            match _parse_annotation(type_str):
+                case ast.BoolOp(ast.Or(), members):
+                    return self._parse_union_type(type_str, members)
+                case ast.Subscript(ast.Name(container), args):
+                    if result := self._parse_container_type(type_str, container, args):
+                        return result
 
             # Try type alias
             if type_str in self.type_registry._type_aliases:

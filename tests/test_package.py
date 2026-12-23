@@ -1,6 +1,7 @@
 # this_file: tests/test_package.py
 """Test package functionality."""
 
+import ast
 from pathlib import Path
 from inspect import signature  # Added import
 
@@ -13,7 +14,7 @@ from twat_coding.pystubnik.core.conversion import convert_to_stub_gen_config
 from twat_coding.pystubnik.core.shared_types import TruncationConfig  # Added
 from twat_coding.pystubnik.processors.stub_generation import StubGenerator
 from twat_coding.pystubnik.types.docstring import DocstringTypeExtractor
-from twat_coding.pystubnik.types.type_system import TypeRegistry
+from twat_coding.pystubnik.types.type_system import TypeInferenceError, TypeRegistry
 from twat_coding.pystubnik.utils.ast_utils import truncate_literal  # Added
 
 
@@ -182,34 +183,6 @@ def test_docstring_type_extraction() -> None:
     assert "key_type" in type_info.metadata
     assert "value_type" in type_info.metadata
 
-    # Test malformed or ambiguous union type strings
-    import pytest
-    from twat_coding.pystubnik.types.docstring import TypeInferenceError
-
-    # Missing types
-    with pytest.raises(TypeInferenceError):
-        extractor._parse_type_string("Union[]")
-
-    # Extra delimiters
-    with pytest.raises(TypeInferenceError):
-        extractor._parse_type_string("Union[int,,str]")
-
-    # Invalid syntax: no closing bracket
-    with pytest.raises(TypeInferenceError):
-        extractor._parse_type_string("Union[int, str")
-
-    # Invalid syntax: no opening bracket
-    with pytest.raises(TypeInferenceError):
-        extractor._parse_type_string("Unionint, str]")
-
-    # Only delimiter, no types
-    with pytest.raises(TypeInferenceError):
-        extractor._parse_type_string("Union[ , ]")
-
-    # Non-type in union
-    with pytest.raises(TypeInferenceError):
-        extractor._parse_type_string("Union[int, 123]")
-
     # Test more complex types
     type_info = extractor._parse_type_string("List[Dict[str, Optional[int]]]")
     assert type_info.confidence == 0.7
@@ -223,6 +196,47 @@ def test_docstring_type_extraction() -> None:
     type_info = extractor._parse_type_string("ForwardRef('MyClass')")
     # Check how forward references are handled (likely as unresolved or Any by current simple parser)
     assert type_info.annotation is not None
+
+
+@pytest.mark.parametrize(
+    "annotation",
+    [
+        'Union["User", None]',
+        'Literal["["]',
+        'Union[Literal["] or ["], pkg.User | None]',
+        'Dict[str, Union["User", None]]',
+    ],
+)
+def test_quoted_annotations(annotation: str) -> None:
+    assert DocstringTypeExtractor(TypeRegistry())._parse_type_string(annotation).metadata["original"] == annotation
+
+
+@pytest.mark.parametrize(
+    "annotation",
+    [
+        "Union[]",
+        "Union[int,,str]",
+        "Union[int, str",
+        "Unionint, str]",
+        "Union[ , ]",
+        "Union[int, 123]",
+        "Union[int, -1]",
+        "Union[int, 1[0]]",
+        "Union[int, f().User]",
+        "typing.Union[int, f()]",
+        "Optional[Union[str, 1]]",
+    ],
+)
+def test_invalid_union(annotation: str) -> None:
+    with pytest.raises(TypeInferenceError):
+        DocstringTypeExtractor(TypeRegistry())._parse_type_string(annotation)
+
+
+@pytest.mark.parametrize("doc", ['ends in "', 'contains """', r"literal \n and \t", "line\n    indented", ""])
+def test_stub_docstring_round_trip(doc: str) -> None:
+    tree = ast.parse(f"def f():\n    {doc!r}")
+    stub = StubGenerator().generate_stub("sample.py", tree)
+    assert ast.get_docstring(ast.parse(stub).body[-1], clean=False) == doc
 
 
 def test_stub_generation_basic(tmp_path: Path) -> None:

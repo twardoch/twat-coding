@@ -1,11 +1,15 @@
 # this_file: tests/test_cli.py
-"""Tests for twat-coding Fire CLI entry points."""
+"""Tests for twat-coding CLI entry points."""
 
 from __future__ import annotations
 
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
+
+from twat_coding.__main__ import cmd_imports
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -17,16 +21,13 @@ def run(args: list[str]) -> subprocess.CompletedProcess[str]:
     )
 
 
-def _help_output(result: subprocess.CompletedProcess[str]) -> str:
-    """Fire writes help to stderr; fall back to stdout."""
-    return result.stderr or result.stdout
-
-
-def test_help_exits_zero():
-    """twat-coding --help exits 0 and prints a command listing."""
-    result = run(["--help"])
+@pytest.mark.parametrize(
+    "args", [[], ["pystubnik"], ["pystubnik", "generate"], ["pystubnik", "generate-dir"], ["imports"]]
+)
+def test_help_exits_zero(args: list[str]) -> None:
+    result = run([*args, "--help"])
     assert result.returncode == 0
-    assert _help_output(result)
+    assert "NAME" in result.stdout
 
 
 def test_version_leaf():
@@ -39,32 +40,24 @@ def test_version_leaf():
     assert len(parts) >= 2, f"Expected semver, got: {version!r}"
 
 
-def test_pystubnik_help():
-    """twat-coding pystubnik --help exits 0."""
-    result = run(["pystubnik", "--help"])
-    assert result.returncode == 0
-    assert _help_output(result)
+def test_imports_script_numeric_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    Path("123").write_text("import os")
+    monkeypatch.setattr(sys, "argv", ["twat-coding-imports", "123"])
+    cmd_imports()
+    assert capsys.readouterr().out.strip() == "import os"
 
 
-def test_pystubnik_generate_help():
-    """twat-coding pystubnik generate --help exits 0."""
-    result = run(["pystubnik", "generate", "--help"])
-    assert result.returncode == 0
-    assert _help_output(result)
-
-
-def test_pystubnik_generate_dir_help():
-    """twat-coding pystubnik generate-dir --help exits 0."""
-    result = run(["pystubnik", "generate-dir", "--help"])
-    assert result.returncode == 0
-    assert _help_output(result)
-
-
-def test_imports_help():
-    """twat-coding imports --help exits 0."""
-    result = run(["imports", "--help"])
-    assert result.returncode == 0
-    assert _help_output(result)
+@pytest.mark.parametrize(
+    "args",
+    [["pystubnik", "generate", "missing.py"], ["pystubnik", "generate-dir", "missing.py"], ["imports", "missing.py"]],
+)
+def test_missing_input(args: list[str]) -> None:
+    result = run(args)
+    assert result.returncode == 1
+    assert "missing.py" in result.stderr
 
 
 def test_imports_process(tmp_path: Path):
@@ -76,3 +69,12 @@ def test_imports_process(tmp_path: Path):
     output = result.stdout
     assert "import os" in output
     assert "from pathlib import Path" in output
+
+
+@pytest.mark.parametrize("data", [b"def broken(", b"\xff"])
+def test_imports_reports_invalid_file(tmp_path: Path, data: bytes) -> None:
+    source = tmp_path / "bad.py"
+    source.write_bytes(data)
+    result = run(["imports", str(source)])
+    assert result.returncode == 1
+    assert "bad.py" in result.stderr

@@ -31,12 +31,7 @@ The verbosity level is automatically adjusted based on the code's importance and
 - Maintains type information and docstrings
 - Supports Python 3.12+ features (type parameters, etc.)
 
-#### 2.1.2. MyPy Backend
-
-- Leverages mypy's stubgen for type information
-- Better type inference capabilities
-- Handles special cases (dataclasses, properties)
-- Supports type comment extraction
+The MyPy backend is not implemented.
 
 ### 2.2. Processors
 
@@ -64,55 +59,23 @@ The verbosity level is automatically adjusted based on the code's importance and
 ## 3. Usage
 
 ```python
-from twat_coding.pystubnik import generate_stub, StubGenConfig, PathConfig
+import asyncio
+from pathlib import Path
 
-# Basic usage
-result = generate_stub(source_path="path/to/file.py", output_path="path/to/output/file.py")
+from twat_coding import StubConfig
+from twat_coding.pystubnik import SmartStubGenerator, generate_stub
 
-# Advanced configuration
-config = StubGenConfig(
-    paths=PathConfig(
-        output_dir="path/to/output",
-        doc_dir="path/to/docs",
-        search_paths=[],
-        modules=[],
-        packages=[],
-        files=[],
-    ),
-    processing=ProcessingConfig(
-        include_docstrings=True,
-        include_private=False,
-        include_type_comments=True,
-        infer_property_types=True,
-        export_less=False,
-        importance_patterns={
-            r"^test_": 0.5,  # Lower importance for test functions
-            r"^main$": 1.0,  # High importance for main functions
-        },
-    ),
-    truncation=TruncationConfig(
-        max_sequence_length=4,
-        max_string_length=17,
-        max_docstring_length=150,
-        max_file_size=3_000,
-        truncation_marker="...",
-    ),
-)
+source = Path("src/package/main.py")
+config = StubConfig(input_path=source.parent, max_workers=2)
+result = asyncio.run(generate_stub(source, "stubs/main.pyi", config=config))
 
-result = generate_stub(source_path="path/to/file.py", output_path="path/to/output/file.py", config=config)
-
-# Process multiple files
-from twat_coding.pystubnik import SmartStubGenerator
-
-generator = SmartStubGenerator(
-    output_dir="path/to/output",
-    include_docstrings=True,
-    include_private=False,
-    verbose=True,
-)
-
-generator.generate()  # Process all configured files
+files = [source, Path("src/package/tools/main.py")]
+SmartStubGenerator(files=files, output_dir="batch").generate()
 ```
+
+Inside an async function, use `await generate_stub(source, config=config)` to return the stub without writing a file. The batch example writes `batch/main.pyi` and `batch/tools/main.pyi` relative to the inputs’ common parent.
+
+Pass `overwrite=True` to `generate_stub()` or `.generate()` to replace existing stubs. Input files remain protected, including hard links and symlinks.
 
 ## 4. Configuration
 
@@ -147,11 +110,7 @@ Smart stub generation can be customized with various settings:
 ## 5. Installation
 
 ```bash
-# Install with all dependencies
-pip install twat-coding[pystubnik]
-
-# Install minimal version
-pip install twat-coding
+uv pip install twat-coding
 ```
 
 ## 6. Use Cases

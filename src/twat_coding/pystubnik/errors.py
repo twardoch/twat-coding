@@ -4,25 +4,7 @@
 from enum import Enum, StrEnum
 from typing import Any
 
-try:
-    from twat.common.exceptions import TwatError
-except ImportError:
-    # Fallback: allow twat_coding to work standalone without the host package
-    class TwatError(Exception):  # type: ignore[no-redef]
-        """Fallback base exception when twat host package is not installed."""
-
-        def __init__(
-            self,
-            message: str = "",
-            *,
-            context: dict[str, Any] | None = None,
-            cause: BaseException | None = None,
-        ) -> None:
-            self.context = context or {}
-            self.cause = cause
-            if cause is not None:
-                self.__cause__ = cause
-            super().__init__(message)
+from twat.common.exceptions import TwatError
 
 
 class ErrorCode(StrEnum):

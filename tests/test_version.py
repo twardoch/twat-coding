@@ -2,6 +2,7 @@
 """Test version management and git-tag-based semversioning."""
 
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -25,17 +26,12 @@ def test_version_import():
     assert main_version == version_module_version
 
 
-def test_version_accessibility():
-    """Test that version is accessible from CLI."""
-    try:
-        from twat_coding.pystubnik.cli import PystubnikCLI
+def test_version_accessibility(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    from twat_coding.__main__ import cmd_version
 
-        cli = PystubnikCLI()
-        # CLI should be able to access version without errors
-        assert hasattr(cli, "console")  # Basic functionality check
-    except ImportError as e:
-        # If there are import issues, skip this test
-        pytest.skip(f"CLI import failed: {e}")
+    monkeypatch.setattr(sys, "argv", ["twat-coding-version"])
+    cmd_version()
+    assert capsys.readouterr().out.strip() == __version__
 
 
 def test_version_consistency():

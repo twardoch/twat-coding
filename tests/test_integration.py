@@ -269,23 +269,31 @@ def test_stub_structure_when_class_given_then_members_nested_once(sample_project
     assert "Dict[str, str]" in content
 
 
-def test_error_handling_integration(tmp_path):
-    """Test error handling in integration scenarios."""
-    from twat_coding.pystubnik.cli import PystubnikCLI
-
-    cli = PystubnikCLI()
-
-    # Test with invalid Python file
-    invalid_file = tmp_path / "invalid.py"
-    invalid_file.write_text("This is not valid Python syntax!!!")
-
-    stub_file = tmp_path / "invalid.pyi"
-
-    # Should handle gracefully
-    cli.generate(input_path=str(invalid_file), output_path=str(stub_file))
-
-    # Should not create stub file if parsing fails
-    # (behavior depends on implementation - may create empty or partial stub)
+@pytest.mark.parametrize("verb", ["generate", "generate-dir"])
+def test_error_handling_integration(tmp_path: Path, verb: str) -> None:
+    source = tmp_path / "invalid.py"
+    source.write_text("def broken(")
+    stub = tmp_path / "invalid.pyi"
+    stub.write_text("manual")
+    if verb == "generate-dir":
+        (tmp_path / "also_bad.py").write_text("def broken(")
+        (tmp_path / "ok.py").write_text("x = 1")
+        args = [str(tmp_path), f"--output-dir={tmp_path}"]
+    else:
+        args = [str(source)]
+    result = subprocess.run(
+        [sys.executable, "-m", "twat_coding", "pystubnik", verb, *args, "--overwrite"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "invalid.py" in result.stderr
+    assert "Successfully" not in result.stdout
+    assert stub.read_text() == "manual"
+    if verb == "generate-dir":
+        assert "also_bad.py" in result.stderr
+        assert (tmp_path / "ok.pyi").is_file()
 
 
 def test_complex_type_annotations(tmp_path):

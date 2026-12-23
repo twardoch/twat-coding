@@ -178,10 +178,9 @@ class StubVisitor(NodeVisitor):
 
 def _docstring_lines(node: ClassDef | FunctionDef) -> list[str]:
     """Render a definition's docstring as indented stub lines."""
-    docstring = get_docstring(node)
-    if not docstring:
+    if get_docstring(node, clean=False) is None:
         return []
-    return [f'    """{docstring}"""'.replace("\n", "\n    ")]
+    return ["    " + unparse(Module(body=node.body[:1], type_ignores=[]))]
 
 
 class StubGenerator:

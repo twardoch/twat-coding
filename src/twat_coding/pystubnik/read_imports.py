@@ -5,7 +5,7 @@
 import ast
 from pathlib import Path
 
-import fire
+from twat.common.cli import run_cli
 
 
 def ast_to_source(node: ast.Import | ast.ImportFrom) -> str:
@@ -58,16 +58,17 @@ def process_py_file(file_path: str | Path) -> None:
 
     """
     file_path = Path(file_path)
-    source = file_path.read_text()
-    imports = extract_imports(source)
-
-    for _node in imports:
-        pass
+    try:
+        for node in extract_imports(file_path.read_text()):
+            print(ast_to_source(node))
+    except (SyntaxError, UnicodeError) as exc:
+        msg = f"{file_path}: {exc}"
+        raise ValueError(msg) from exc
 
 
 def main() -> None:
     """Main entry point."""
-    fire.Fire(process_py_file)
+    run_cli(process_py_file, name="twat-coding-imports")
 
 
 if __name__ == "__main__":

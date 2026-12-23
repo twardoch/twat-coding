@@ -8,13 +8,14 @@ This module provides tools to analyze and rank Python files based on multiple me
 - Documentation quality
 """
 
-import argparse
 import ast
 import importlib.util
 import json
 import os
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
+
+from twat.common.cli import run_cli
 
 import toml
 from loguru import logger
@@ -438,36 +439,22 @@ def load_config(config_file: str | None) -> dict[str, Any]:
     return {}
 
 
+def main(
+    package_dir: str,
+    *,
+    config: str | None = None,
+    coverage_data: str | None = None,
+    exclude_dirs: list[str] | None = None,
+    centrality: Literal["pagerank", "betweenness", "eigenvector"] = "pagerank",
+) -> None:
+    """Prioritize Python files in a package."""
+    user_config = load_config(config)
+    settings = FileImportanceConfig(centrality=centrality, coverage_data=coverage_data)
+    settings.weights.update(user_config.get("weights", {}))
+    settings.exclude_dirs.extend(user_config.get("exclude_dirs", []))
+    settings.exclude_dirs.extend(exclude_dirs or [])
+    prioritize_files(package_dir, settings)
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description=("Prioritize .py files in a Python package based on multiple metrics.")
-    )
-    parser.add_argument("package_dir", help="Path to the package directory")
-    parser.add_argument("--config", help="Path to configuration JSON file")
-    parser.add_argument("--coverage-data", help="Path to coverage.py data file")
-    parser.add_argument("--exclude-dirs", nargs="+", help="Directories to exclude")
-    parser.add_argument(
-        "--centrality",
-        choices=["pagerank", "betweenness", "eigenvector"],
-        default="pagerank",
-        help="Centrality measure to use",
-    )
-    args = parser.parse_args()
-
-    config = FileImportanceConfig()
-    user_config = load_config(args.config)
-
-    if user_config:
-        config.weights.update(user_config.get("weights", {}))
-        config.exclude_dirs.extend(user_config.get("exclude_dirs", []))
-        if "centrality" in user_config:
-            config.centrality = user_config["centrality"]
-
-    if args.coverage_data:
-        config.coverage_data = args.coverage_data
-    if args.exclude_dirs:
-        config.exclude_dirs.extend(args.exclude_dirs)
-    if args.centrality:
-        config.centrality = args.centrality
-
-    prioritize_files(args.package_dir, config)
+    run_cli(main, name="file_importance")

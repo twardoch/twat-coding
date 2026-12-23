@@ -14,12 +14,17 @@ uv pip install twat-coding
 
 ```bash
 twat-coding version
-twat-coding pystubnik generate path/to/file.py --output_path=file.pyi
-twat-coding pystubnik generate-dir path/to/package --output_dir=stubs
+twat-coding pystubnik generate path/to/file.py --output-path=file.pyi
+twat-coding pystubnik generate path/to/file.py --output-path=file.pyi --overwrite
+twat-coding pystubnik generate-dir path/to/package --output-dir=stubs
 twat-coding imports path/to/file.py
 ```
 
 Without an output option, `generate` writes `file.pyi` beside the source and `generate-dir` writes to `stubs/` inside the input directory. `twat coding ...` takes the same arguments, and `twat-coding-version`, `twat-coding-pystubnik` and `twat-coding-imports` are shortcuts.
+
+Use full option names. Both `--output-path` and `--output_path` work. Numeric-looking paths such as `2024_01` stay text. Unknown options and `--help` stop the command before it writes anything.
+
+Existing stubs require `--overwrite`. Passing `--overwrite=false` keeps them protected. Each batch checks every destination against all its sources first. Even with overwrite enabled, an output cannot be an input or a link to one. Directory generation keeps relative folders. If a source fails to parse, the command names it and exits nonzero. Successfully generated files remain available.
 
 ## Python
 

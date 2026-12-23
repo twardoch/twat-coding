@@ -6,16 +6,16 @@ with support for multiple backends and intelligent processing of imports,
 docstrings, and code importance.
 """
 
-import traceback  # Moved to top level
-import sys  # For stderr logging
-
 import asyncio
-from collections.abc import Mapping, Sequence
+import sys
+from collections.abc import Callable, Mapping, Sequence
 from importlib.metadata import version
+from os.path import abspath, commonpath
 from pathlib import Path
 from typing import Literal, Protocol
 
 from loguru import logger
+from twat.common.files import atomic_output, check_output
 
 from twat_coding.pystubnik.backends import StubBackend
 from twat_coding.pystubnik.backends.ast_backend import ASTBackend
@@ -54,54 +54,44 @@ from twat_coding.pystubnik.processors.importance import (
 from twat_coding.pystubnik.processors.imports import ImportProcessor
 
 
-def _convert_to_stub_config(config: StubGenConfig) -> StubConfig:
-    """Convert StubGenConfig to StubConfig.
+def _write_stubs(
+    outputs: dict[Path, Path], render: Callable[[Path], str], *, overwrite: bool, keep_going: bool = True
+) -> None:
+    """Check the whole batch before publishing any file."""
+    seen: set[Path] = set()
+    for target in outputs.values():
+        check_output(target, outputs, overwrite=overwrite)
+        for parent in target.parents:
+            if parent.is_symlink() and not parent.is_dir():
+                raise NotADirectoryError(str(parent))
+        resolved = target.resolve()
+        if resolved in seen or target.is_dir():
+            msg = f"Conflicting stub destination: {target}"
+            raise ValueError(msg)
+        seen.add(resolved)
+    for target in seen:
+        if any(parent in seen for parent in target.parents):
+            msg = f"Stub destination requires another stub as a directory: {target}"
+            raise ValueError(msg)
 
-    Args:
-        config: Source configuration
+    for source in outputs:
+        if not source.is_file():
+            msg = f"Missing or invalid input file: {source}"
+            raise FileNotFoundError(msg)
 
-    Returns:
-        Converted configuration
-
-    """
-    # Convert paths to strings for search_paths
-    search_paths = [str(p) for p in config.paths.search_paths]
-
-    # Convert files to list[Path]
-    files = list(config.paths.files)  # Convert Sequence to list
-
-    return StubConfig(
-        input_path=config.paths.files[0] if config.paths.files else Path(),
-        output_path=config.paths.output_dir,
-        backend="ast",  # Default to AST backend
-        parallel=config.runtime.parallel,
-        max_workers=config.runtime.max_workers,
-        infer_types=config.processing.infer_property_types,
-        preserve_literals=True,  # We handle this in the AST backend
-        docstring_type_hints=config.processing.include_docstrings,
-        python_version=config.runtime.python_version,
-        no_import=config.runtime.no_import,
-        inspect=config.runtime.inspect,
-        doc_dir=str(config.paths.doc_dir) if config.paths.doc_dir else "",
-        search_paths=search_paths,
-        interpreter=config.runtime.interpreter,
-        ignore_errors=config.runtime.ignore_errors,
-        parse_only=config.runtime.parse_only,
-        include_private=config.processing.include_private,
-        modules=list(config.paths.modules),  # Convert Sequence to list
-        packages=list(config.paths.packages),  # Convert Sequence to list
-        files=files,
-        verbose=config.runtime.verbose,
-        quiet=config.runtime.quiet,
-        export_less=config.processing.export_less,
-        importance_patterns=dict(config.processing.importance_patterns),
-        max_docstring_length=config.truncation.max_docstring_length,
-        include_type_comments=config.processing.include_type_comments,
-        infer_property_types=config.processing.infer_property_types,
-        line_length=88,  # Default line length
-        sort_imports=True,  # Default to sorting imports
-        add_header=True,  # Default to adding header
-    )
+    failures = []
+    for source, target in outputs.items():
+        try:
+            content = render(source)
+            with atomic_output(target, inputs=outputs, overwrite=overwrite) as temp:
+                temp.write_text(content, encoding="utf-8")
+        except Exception as exc:
+            if not keep_going:
+                raise
+            failures.append(f"{source}: {exc}")
+    if failures:
+        msg = "Failed to generate stubs: " + "; ".join(failures)
+        raise RuntimeError(msg)
 
 
 def _convert_to_stub_gen_config(config: StubConfig) -> StubGenConfig:
@@ -180,7 +170,7 @@ class SmartStubGenerator:
         packages: Sequence[str] = (),
         files: Sequence[str | Path] = (),
         # Runtime configuration
-        backend: Backend | str = Backend.HYBRID,
+        backend: Backend | str = Backend.AST,
         python_version: tuple[int, int] | None = None,
         interpreter: str | Path | None = None,
         no_import: bool = False,
@@ -327,73 +317,35 @@ class SmartStubGenerator:
             Initialized backend
 
         """
-        # Convert StubGenConfig to StubConfig for the backend
-        stub_config = _convert_to_stub_config(self.config)
-        stub_gen_config = _convert_to_stub_gen_config(stub_config)
-
         if self.config.runtime.backend == Backend.AST:
-            return ASTBackend(stub_config)
+            return ASTBackend(self.config)
         if self.config.runtime.backend == Backend.MYPY:
-            return MypyBackend(stub_gen_config)
+            return MypyBackend(self.config)
         msg = f"Unknown backend: {self.config.runtime.backend}"
-        raise ConfigError(
-            msg,
-            ErrorCode.CONFIG_VALIDATION_ERROR,
-        )
+        raise ConfigError(msg, ErrorCode.CONFIG_VALIDATION_ERROR)
 
-    def _process_file(self, backend: StubBackend, file_path: Path) -> None:
-        """Process a single file."""
-        try:
-            # Generate stub
-            result = asyncio.run(backend.generate_stub(file_path))
+    def generate(self, *, overwrite: bool = False) -> None:
+        """Mirror the configured files relative to their common parent."""
+        files = self.config.paths.files
+        if not files:
+            return
+        paths = {p: Path(abspath(p)) for p in files}
+        root = commonpath([p.parent for p in paths.values()])
+        outputs = {
+            p: self.config.paths.output_dir / path.relative_to(root).with_suffix(".pyi") for p, path in paths.items()
+        }
+        backend = self._initialize_backend()
+
+        def render(source: Path) -> str:
+            result = asyncio.run(backend.generate_stub(source))
             if isinstance(result, str):
-                result = StubResult(
-                    stub_content=result,
-                    source_path=file_path,
-                    imports=[],
-                    errors=[],
-                )
-            elif isinstance(result, StubResult):
-                # Apply processors
-                for processor in self.processors:
-                    result = processor.process(result)
-            else:
-                logger.error(f"Unexpected result type from generate_stub: {type(result)}")
-                return
+                return result
+            for processor in self.processors:
+                result = processor.process(result)
+            return result.stub_content
 
-            # Write stub
-            output_path = self.config.paths.output_dir / file_path.with_suffix(".pyi").name
-            output_path.write_text(result.stub_content)
-
-        except Exception as e:
-            logger.error(f"Failed to process {file_path}: {e}")
-            if not self.config.runtime.ignore_errors:
-                raise
-
-    def generate(self) -> None:
-        """Generate stubs according to configuration."""
-        try:
-            logger.info(f"Generating stubs using {self.config.runtime.backend.name} backend")
-            logger.info(f"Output directory: {self.config.paths.output_dir}")
-
-            # Create output directory
-            self.config.paths.output_dir.mkdir(parents=True, exist_ok=True)
-
-            # Initialize backend
-            backend = self._initialize_backend()
-
-            # Process files
-            for file_path in self.config.paths.files:
-                self._process_file(backend, file_path)
-
-            logger.info("Stub generation completed successfully")
-
-        except Exception as e:
-            logger.error(f"Failed to generate stubs: {e}")
-            if self.config.runtime.verbose:
-                logger.debug(traceback.format_exc())
-            if not self.config.runtime.ignore_errors:
-                raise
+        _write_stubs(outputs, render, overwrite=overwrite, keep_going=self.config.runtime.ignore_errors)
+        logger.info("Stub generation completed successfully")
 
     def generate_for_file(self, file_path: str | Path) -> StubResult:
         """Generate stub for a single file.
@@ -427,6 +379,8 @@ async def generate_stub(
     output_path: PathLike | None = None,
     backend: Literal["ast", "mypy"] = "ast",
     config: StubConfig | None = None,
+    *,
+    overwrite: bool = False,
 ) -> StubResult:
     """Generate a type stub for a Python source file.
 
@@ -435,6 +389,7 @@ async def generate_stub(
         output_path: Optional path to write the stub file
         backend: Backend to use for stub generation ("ast" or "mypy")
         config: Optional configuration for stub generation
+        overwrite: Replace an existing stub, never the source
 
     Returns:
         StubResult containing the generated stub and metadata
@@ -444,7 +399,8 @@ async def generate_stub(
 
     """
     source_path = Path(source_path)
-    output_path_obj = Path(output_path) if output_path else None
+    if output_path is not None:
+        check_output(output_path, [source_path], overwrite=overwrite)
 
     # Convert StubConfig to StubGenConfig for backend
     if config is None:
@@ -469,9 +425,9 @@ async def generate_stub(
         raise TypeError(msg)
 
     # Write stub if output path is specified
-    if output_path_obj:
-        output_path_obj.parent.mkdir(parents=True, exist_ok=True)
-        output_path_obj.write_text(result.stub_content)
+    if output_path is not None:
+        with atomic_output(output_path, inputs=[source_path], overwrite=overwrite) as temp:
+            temp.write_text(result.stub_content, encoding="utf-8")
 
     return result
 
