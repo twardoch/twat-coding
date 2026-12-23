@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/processors/type_inference.py
 """Type inference processor for stub generation."""
 
 import ast

@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/__init__.py
 """Smart stub generation for Python code.
 
 This package provides tools for generating high-quality type stubs for Python code,

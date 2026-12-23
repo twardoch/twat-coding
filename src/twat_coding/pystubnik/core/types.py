@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/core/types.py
 """Core type definitions for pystubnik."""
 
 from collections.abc import Sequence

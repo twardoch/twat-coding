@@ -1,9 +1,11 @@
+# this_file: src/twat_coding/pystubnik/processors/stub_generation.py
 """Stub generation processor for creating type stub files."""
 
 from ast import (
     AST,
     AnnAssign,
     Assign,
+    AsyncFunctionDef,
     Attribute,
     BinOp,
     ClassDef,
@@ -78,6 +80,9 @@ class StubVisitor(NodeVisitor):
             return
 
         self.functions.append(node)
+
+    def visit_AsyncFunctionDef(self, node: AsyncFunctionDef) -> None:
+        """Skip async functions: not rendered, and their locals are not module members."""
 
     def visit_Assign(self, node: Assign) -> None:
         """Visit assignments."""

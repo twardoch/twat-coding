@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/core/shared_types.py
 """Shared types for pystubnik."""
 
 from dataclasses import dataclass

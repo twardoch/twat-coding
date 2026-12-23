@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/backends/mypy_backend.py
 """MyPy-based stub generation backend.
 
 This module implements stub generation using MyPy's stubgen functionality,

@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/config.py
 """Configuration system for stub generation."""
 
 import os

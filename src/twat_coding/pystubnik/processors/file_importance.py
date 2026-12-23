@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/processors/file_importance.py
 """Enhanced file importance analysis for Python packages.
 
 This module provides tools to analyze and rank Python files based on multiple metrics:

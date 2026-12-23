@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/processors/imports.py
 """Import processor for stub generation."""
 
 import ast

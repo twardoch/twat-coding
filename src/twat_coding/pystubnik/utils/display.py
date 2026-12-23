@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/utils/display.py
 """Display utilities for file trees and progress indicators."""
 
 from pathlib import Path

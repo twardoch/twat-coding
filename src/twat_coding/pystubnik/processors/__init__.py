@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/processors/__init__.py
 """Processor interface and registry for stub generation.
 
 This module provides the base classes and interfaces for different

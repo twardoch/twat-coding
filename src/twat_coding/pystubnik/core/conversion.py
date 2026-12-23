@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/core/conversion.py
 """Conversion utilities for configuration types."""
 
 from pathlib import Path

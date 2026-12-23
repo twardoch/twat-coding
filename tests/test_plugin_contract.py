@@ -1,3 +1,4 @@
+# this_file: tests/test_plugin_contract.py
 """Smoke tests for the twat_coding plugin contract."""
 
 from __future__ import annotations

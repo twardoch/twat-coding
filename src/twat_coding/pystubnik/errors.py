@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/errors.py
 """Error handling system for stub generation."""
 
 from enum import Enum, StrEnum

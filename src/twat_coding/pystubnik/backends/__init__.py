@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/backends/__init__.py
 """Backend interface and registry for stub generation.
 
 This module provides the abstract base class for stub generation backends

@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/backends/ast_backend.py
 """AST-based stub generation backend.
 
 This module implements stub generation using Python's ast module,

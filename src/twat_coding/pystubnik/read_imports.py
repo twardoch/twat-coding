@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# this_file: src/twat_coding/pystubnik/read_imports.py
 """Extract imports from Python files."""
 
 import ast

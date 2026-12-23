@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/types/type_system.py
 """Type system implementation with support for advanced type features."""
 
 import ast

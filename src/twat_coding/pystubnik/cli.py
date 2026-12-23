@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/cli.py
 # /// script
 # dependencies = ["fire", "rich"]
 # ///

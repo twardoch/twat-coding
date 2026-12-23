@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/processors/importance.py
 """Importance scoring for symbols and code elements."""
 
 import ast

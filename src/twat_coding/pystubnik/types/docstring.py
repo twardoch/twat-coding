@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/types/docstring.py
 """Docstring type extraction and processing."""
 
 import ast

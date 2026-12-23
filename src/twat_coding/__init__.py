@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/__init__.py
 """twat-coding: Python toolkit for code analysis and smart stub generation."""
 
 from __future__ import annotations

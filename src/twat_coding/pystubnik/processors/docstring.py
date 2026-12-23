@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/processors/docstring.py
 """Docstring processing functionality."""
 
 from dataclasses import dataclass

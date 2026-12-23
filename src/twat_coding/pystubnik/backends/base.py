@@ -1,3 +1,4 @@
+# this_file: src/twat_coding/pystubnik/backends/base.py
 """Base interface for stub generation backends."""
 
 from abc import ABC, abstractmethod

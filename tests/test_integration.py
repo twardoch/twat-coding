@@ -1,3 +1,4 @@
+# this_file: tests/test_integration.py
 """Integration tests for the complete workflow."""
 
 import ast
@@ -328,3 +329,17 @@ class ProtocolExample(Protocol):
     assert "Callable[[int, str], bool]" in content
     assert "Union[" in content
     assert "Literal[" in content
+
+
+def test_stub_when_async_function_then_body_does_not_leak(tmp_path):
+    """Nothing from inside an async function appears as a module member."""
+    from twat_coding.pystubnik.config import StubConfig
+    from twat_coding.pystubnik.processors.stub_generation import StubGenerator
+
+    source = tmp_path / "a.py"
+    source.write_text("async def f():\n    x = 1\n    def inner():\n        pass\n")
+
+    content = StubGenerator(StubConfig(input_path=tmp_path)).generate_stub(source)
+
+    assert "x" not in [n.target.id for n in ast.parse(content).body if isinstance(n, ast.AnnAssign)], content
+    assert "inner" not in content
