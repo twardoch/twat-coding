@@ -14,6 +14,13 @@ from twat_coding.pystubnik.config import StubConfig
 from twat_coding.pystubnik.processors.stub_generation import StubGenerator
 
 
+def _refuse_input(source: Path, output: Path) -> None:
+    """Never write a stub over its own source, whatever path reaches it."""
+    if output.exists() and output.samefile(source):
+        msg = f"output is the input file: {output}"
+        raise SystemExit(msg)
+
+
 class PystubnikCLI:
     """CLI interface for pystubnik."""
 
@@ -63,6 +70,8 @@ class PystubnikCLI:
         # Create output path if not provided
         if output_path is None:
             output_path = str(input_file.with_suffix(".pyi"))
+
+        _refuse_input(input_file, Path(output_path))
 
         # Create config and generator
         config = StubConfig(
@@ -147,6 +156,7 @@ class PystubnikCLI:
                 try:
                     rel_path = py_file.relative_to(input_path)
                     out_file = output_path / rel_path.with_suffix(".pyi")
+                    _refuse_input(py_file, out_file)
                     out_file.parent.mkdir(parents=True, exist_ok=True)
                     stub_content = generator.generate_stub(py_file)
                     out_file.write_text(stub_content)

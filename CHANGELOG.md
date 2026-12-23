@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- `pystubnik generate` refuses to write a stub over its input file.
 - Stubs repeated class methods as module functions and listed function locals as module variables.
 - Docstrings were written above definitions instead of inside them.
 - Multi-argument subscripts were rendered as `Dict[(str, str)]`.
