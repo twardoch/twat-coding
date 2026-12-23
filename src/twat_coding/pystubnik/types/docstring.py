@@ -59,38 +59,45 @@ class DocstringTypeInfo:
     raises: list[tuple[TypeInfo, str]]  # (exception_type, description)
 
 
-def _is_union_member(node: ast.expr) -> bool:
+def _validate_unions(node: ast.AST) -> bool:
+    """Validate nested references and unions, returning whether node can be a Union member."""
     match node:
         case ast.Name() | ast.Constant(value=None):
             return True
-        case ast.Attribute() | ast.Subscript():
-            while isinstance(node, ast.Attribute | ast.Subscript):
-                node = node.value
-            return isinstance(node, ast.Name)
         case ast.Constant(value=str(reference)):
-            reference_node = ast.parse(reference, mode="eval").body
-            _validate_unions(reference_node)
-            return _is_union_member(reference_node)
+            if not _validate_unions(ast.parse(reference, mode="eval").body):
+                msg = f"Invalid forward reference: {reference}"
+                raise ValueError(msg)
+            return True
         case ast.BinOp(left, ast.BitOr(), right):
-            return _is_union_member(left) and _is_union_member(right)
+            return all((_validate_unions(left), _validate_unions(right)))
+        case ast.Attribute(base) | ast.Subscript(base):
+            valid = _validate_unions(base) and isinstance(base, ast.Name | ast.Attribute | ast.Subscript)
+            if isinstance(node, ast.Attribute):
+                return valid
+            args = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+            match base:
+                case ast.Name("Literal") | ast.Attribute(attr="Literal"):
+                    return valid
+                case ast.Name("Annotated") | ast.Attribute(attr="Annotated"):
+                    args = args[:1]
+                case ast.Name("Union") | ast.Attribute(attr="Union"):
+                    if not args or not all(map(_validate_unions, args)):
+                        msg = f"Invalid Union arguments: {ast.unparse(node.slice)}"
+                        raise ValueError(msg)
+                    return valid
+            for arg in args:
+                _validate_unions(arg)
+            return valid
         case _:
+            for child in ast.iter_child_nodes(node):
+                _validate_unions(child)
             return False
-
-
-def _validate_unions(annotation: ast.expr) -> None:
-    """Check Union arguments recursively without evaluating them."""
-    for node in ast.walk(annotation):
-        match node:
-            case ast.Subscript(ast.Name("Union") | ast.Attribute(attr="Union"), args):
-                members = args.elts if isinstance(args, ast.Tuple) else [args]
-                if not members or not all(map(_is_union_member, members)):
-                    msg = f"Invalid Union arguments: {ast.unparse(args)}"
-                    raise ValueError(msg)
 
 
 def _parse_annotation(type_str: str) -> ast.expr | None:
     """Parse compound types and check Union arguments without evaluating them."""
-    if "[" not in type_str and "]" not in type_str and " or " not in type_str:
+    if not any(token in type_str for token in ("[", "]", " or ", "'", '"')):
         return None
     annotation = ast.parse(type_str, mode="eval").body
     _validate_unions(annotation)

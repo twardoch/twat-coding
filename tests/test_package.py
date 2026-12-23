@@ -205,6 +205,8 @@ def test_docstring_type_extraction() -> None:
         'Literal["["]',
         'Union[Literal["] or ["], pkg.User | None]',
         'Dict[str, Union["User", None]]',
+        'typing.Literal["Union[int, -1]", Union[int, -1]]',
+        'Annotated["User", "invalid [", Union[int, -1]]',
     ],
 )
 def test_quoted_annotations(annotation: str) -> None:
@@ -227,6 +229,12 @@ def test_quoted_annotations(annotation: str) -> None:
         "Optional[Union[str, 1]]",
         'Union["Union[int, -1]", str]',
         'Union["Optional[typing.Union[int, -1]]", str]',
+        'Union[list["Union[int, -1]"], str]',
+        'Callable[[Box["Union[int, -1]"]], bool]',
+        'typing.Annotated["Union[int, -1]", "label"]',
+        '"Union[int, -1]"',
+        "Box[\"list['Union[int, -1]']\"]",
+        'User | "bad syntax"',
     ],
 )
 def test_invalid_union(annotation: str) -> None:
