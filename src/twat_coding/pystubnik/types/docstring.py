@@ -65,6 +65,8 @@ def _validate_unions(node: ast.AST) -> bool:
         case ast.Name() | ast.Constant(value=None):
             return True
         case ast.Constant(value=str(reference)):
+            if reference.startswith("*") and not reference.startswith("**"):
+                reference = f"Unpack[{reference[1:]}]"
             if not _validate_unions(ast.parse(reference, mode="eval").body):
                 msg = f"Invalid forward reference: {reference}"
                 raise ValueError(msg)

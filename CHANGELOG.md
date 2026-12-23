@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- Keep docstring parameters with quoted starred type arguments such as `tuple["*Ts"]`, even inside nested forward references.
 - Validate quoted forward references at every depth in docstring annotations, excluding `Literal` values and `Annotated` metadata.
 - Preserve source import order in `generate` and `generate-dir` with `--sort-imports=false` and in `StubGenerator` with `sort_imports=False`.
 - Preflight every stub destination against all inputs, including aliases, and publish each completed stub through the host’s atomic output helper.
