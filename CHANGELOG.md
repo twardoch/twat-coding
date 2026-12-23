@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-23
+
 ### Fixed
 
 - `twat-coding imports` honours a file's coding declaration and otherwise reads UTF-8. On Windows, non-ASCII names were garbled and invalid files were accepted.
